@@ -9,10 +9,10 @@ interface ISHIBU is IERC20{
     function mint(address _to, uint256 _amount) external;
 }
 
-contract BridgeEth is Ownable{
+contract BridgeBase is Ownable{
     // withdraw, deposit, and if tokens are burned on the other side i.e. WCoin
     address tokenAddress;
-    mapping(address => uint) balances;
+    mapping(address => uint) public balances; // Made public for external readability
 
     event Burn(address indexed _from, uint amount);
 
@@ -20,9 +20,9 @@ contract BridgeEth is Ownable{
         tokenAddress = _tokenAddress;
     }   
 
-    function withdraw( ISHIBU _tokenAddress , uint256 _amount) public onlyOwner {
+    function withdraw( ISHIBU _tokenAddress , uint256 _amount) public {
         require(address(_tokenAddress) == tokenAddress);
-        require();
+        require(balances[msg.sender] >= _amount, "Insufficient balance"); // Added missing require
         _tokenAddress.mint(msg.sender, _amount);
         balances[msg.sender] -= _amount;
     }
@@ -36,5 +36,5 @@ contract BridgeEth is Ownable{
         require(tokenAddress ==  address(_tokenAddress));
         _tokenAddress.burn(msg.sender, _amount);
         emit Burn(msg.sender, _amount);
-    }     
+    }   
 }
